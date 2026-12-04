@@ -110,7 +110,8 @@
         ['route' => 'showrooms', 'label' => __('site.nav.showroom')],
         ['route' => 'quote.create', 'label' => __('site.nav.contact')],
     ];
-    $tel = 'tel:+63'.ltrim(preg_replace('/\D+/', '', config('company.phone_primary')), '0');
+    // (4 December 2026) The Call links dial the number for calls (0992 149 6385).
+    $tel = 'tel:+63'.ltrim(preg_replace('/\D+/', '', config('company.call_number')), '0');
     $social = config('company.social');
 @endphp
 <body class="@yield('body_class')">
@@ -178,7 +179,7 @@
                     <h3>{{ __('site.footer.contact') }}</h3>
                     <ul>
                         <li>{{ config('company.address') }}</li>
-                        <li><a href="{{ $tel }}">{{ config('company.phone_primary') }}</a> · <a href="tel:+63{{ ltrim(preg_replace('/\D+/', '', config('company.phone_secondary')), '0') }}">{{ config('company.phone_secondary') }}</a>@foreach (config('company.phones_more', []) as $more) · <a href="tel:+63{{ ltrim(preg_replace('/\D+/', '', $more), '0') }}">{{ $more }}</a>@endforeach</li>
+                        <li><a href="tel:+63{{ ltrim(preg_replace('/\D+/', '', config('company.phone_primary')), '0') }}">{{ config('company.phone_primary') }}</a> · <a href="tel:+63{{ ltrim(preg_replace('/\D+/', '', config('company.phone_secondary')), '0') }}">{{ config('company.phone_secondary') }}</a>@foreach (config('company.phones_more', []) as $more) · <a href="tel:+63{{ ltrim(preg_replace('/\D+/', '', $more), '0') }}">{{ $more }}</a>@endforeach</li>
                         @if (config('company.email'))
                             <li><a href="mailto:{{ config('company.email') }}">{{ config('company.email') }}</a></li>
                         @endif
@@ -251,7 +252,7 @@
                 </form>
                 <p class="chat-foot">
                     {{ __('site.chat.or') }}
-                    <a href="{{ $tel }}">{{ config('company.phone_primary') }}</a>
+                    <a href="{{ $tel }}">{{ config('company.call_number') }}</a>
                     · <a href="{{ config('company.messenger_url') }}" target="_blank" rel="noopener">Messenger</a>
                 </p>
             </section>

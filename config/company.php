@@ -3,6 +3,9 @@
 return [
     'phone_primary' => env('COMPANY_PHONE_PRIMARY', '0994 364 8582'),
     'phone_secondary' => env('COMPANY_PHONE_SECONDARY', '0992 149 6385'),
+    // (4 December 2026, Sir Ferdinand: "the calls should go to 0992 149 6385") Every Call button and "call us" on the website
+    // dials this number (the sales / WhatsApp number); the footer still lists all the numbers.
+    'call_number' => env('COMPANY_CALL_NUMBER', '0992 149 6385'),
     // (22 Nov 2026) all the numbers to reach Ajax, after the two main ones above (no names, Sir Ferdinand).
     'phones_more' => array_values(array_filter(array_map('trim', explode(',', (string) env('COMPANY_PHONES_MORE', '0953 769 8630, 0962 477 0818, 0934 620 1976'))))),
     'address' => env('COMPANY_ADDRESS', '281 Purok 6, Santisimo Road, Brgy. Soledad, San Pablo City, Laguna'),

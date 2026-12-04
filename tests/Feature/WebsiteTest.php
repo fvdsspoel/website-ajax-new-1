@@ -233,7 +233,9 @@ class WebsiteTest extends TestCase
     /** (22 Nov 2026) all the numbers to reach Ajax, the two main ones first, without names. */
     public function test_the_site_shows_all_five_contact_numbers_with_the_main_ones_first(): void
     {
-        $html = $this->get('/')->assertOk()->getContent();
+        $page = $this->get('/')->assertOk()->getContent();
+        // (4 December 2026) The order is the footer's list; the Call buttons above it dial the number for calls.
+        $html = substr($page, (int) strrpos($page, '<footer'));
         $order = ['0994 364 8582', '0992 149 6385', '0953 769 8630', '0962 477 0818', '0934 620 1976'];
         $pos = array_map(fn ($n) => strpos($html, $n), $order);
         foreach ($pos as $i => $p) {
@@ -256,5 +258,21 @@ class WebsiteTest extends TestCase
         $this->get('/index.php')->assertRedirect('https://www.ajaxtradingcorp.com/')->assertStatus(301);
         $this->get('/index.php/about-us?lang=tl')->assertRedirect('https://www.ajaxtradingcorp.com/about-us?lang=tl');
         $this->get('/sitemap.xml')->assertSee('<loc>https://www.ajaxtradingcorp.com/</loc>', false)->assertSee('<loc>https://www.ajaxtradingcorp.com/about-us?lang=tl</loc>', false);
+    }
+
+    /** (4 December 2026, Sir Ferdinand: "the calls should go to 0992 149 6385") every Call button dials that number. */
+    public function test_every_call_button_dials_the_number_for_calls(): void
+    {
+        foreach (['/', '/contact', '/showroom', '/design-your-space'] as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            preg_match_all('/href="tel:([^"]+)"[^>]*>(.*?)<\/a>/s', $html, $m);
+            foreach ($m[1] as $i => $number) {
+                $text = trim(strip_tags($m[2][$i]));
+                if (! preg_match('/\d{4} \d{3} \d{4}$/', $text)) {   // a button (Call, Call us), not a number in the list
+                    $this->assertSame('+639921496385', $number, $path.': '.$text);
+                }
+            }
+            $this->assertStringContainsString('href="tel:+639921496385"', $html, $path);
+        }
     }
 }

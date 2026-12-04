@@ -1,5 +1,5 @@
 {{-- Showroom & factory visit: address, hours, map, call --}}
-@php $tel = 'tel:+63'.ltrim(preg_replace('/\D+/', '', config('company.phone_primary')), '0'); @endphp
+@php $tel = 'tel:+63'.ltrim(preg_replace('/\D+/', '', config('company.call_number')), '0'); @endphp
 <section class="section" id="visit">
     <div class="wrap">
         <div class="section-head section-head--split" data-reveal>
@@ -14,7 +14,7 @@
                 <h3>{{ __('site.showroom.name') }}</h3>
                 <div class="info-row">@include('partials.icon', ['name' => 'pin'])<div><strong>{{ __('site.showroom.floor') }}</strong>{{ config('company.address') }}</div></div>
                 <div class="info-row">@include('partials.icon', ['name' => 'clock'])<div><strong>{{ __('site.showroom.hours') }}</strong>{{ config('company.hours') }}</div></div>
-                <div class="info-row">@include('partials.icon', ['name' => 'phone'])<div><strong>{{ __('site.showroom.call') }}</strong><a href="{{ $tel }}">{{ config('company.phone_primary') }}</a> · {{ config('company.phone_secondary') }}@foreach (config('company.phones_more', []) as $more) · {{ $more }}@endforeach</div></div>
+                <div class="info-row">@include('partials.icon', ['name' => 'phone'])<div><strong>{{ __('site.showroom.call') }}</strong><a href="{{ $tel }}">{{ config('company.call_number') }}</a></div></div>
                 <div class="info-row">@include('partials.icon', ['name' => 'truck'])<div><strong>{{ __('site.showroom.area_title') }}</strong>{{ __('site.showroom.area') }}</div></div>
                 <div style="display:flex;flex-wrap:wrap;gap:10px">
                     <a href="{{ config('company.map_url') }}" target="_blank" rel="noopener" class="btn btn--primary">@include('partials.icon', ['name' => 'pin']) {{ __('site.showroom.directions') }}</a>

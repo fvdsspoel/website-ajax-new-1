@@ -252,7 +252,7 @@
                 </dl>
                 <div class="contact-mini">
                     <span>{{ __('site.quote.or_title') }}</span>
-                    <a href="tel:+63{{ ltrim(preg_replace('/\D+/', '', config('company.phone_primary')), '0') }}">@include('partials.icon', ['name' => 'phone']) {{ config('company.phone_primary') }}</a>
+                    <a href="tel:+63{{ ltrim(preg_replace('/\D+/', '', config('company.call_number')), '0') }}">@include('partials.icon', ['name' => 'phone']) {{ config('company.call_number') }}</a>
                     <a href="{{ config('company.messenger_url') }}" target="_blank" rel="noopener">@include('partials.icon', ['name' => 'messenger']) Messenger</a>
                 </div>
             </aside>
