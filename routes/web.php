@@ -22,6 +22,9 @@ Route::get('/our-colours', [PageController::class, 'colours'])->name('colours');
 Route::get('/our-factory', [PageController::class, 'factory'])->name('factory');
 Route::get('/about-us', [PageController::class, 'about'])->name('about');
 Route::get('/showroom', [PageController::class, 'showrooms'])->name('showrooms');
+// (4 December 2026, CJ / Sir Ferdinand) The Privacy Policy and Terms of Service — also for TikTok and Meta (developer apps).
+Route::view('/privacy-policy', 'pages.legal.privacy')->name('legal.privacy');
+Route::view('/terms-of-service', 'pages.legal.terms')->name('legal.terms');
 
 // Design selector + upload your plan → CRM inquiry (with files).
 Route::get('/design-your-space', [DesignController::class, 'show'])->name('design');
@@ -75,6 +78,12 @@ Route::get('/sitemap.xml', function () {
 
 // Old URLs (old live site and the September test build) → new pages (301),
 // so Google rankings and links already shared on Facebook keep working.
+Route::permanentRedirect('/privacy', '/privacy-policy');
+Route::permanentRedirect('/privacy_policy', '/privacy-policy');
+Route::permanentRedirect('/privacy-policies', '/privacy-policy');
+Route::permanentRedirect('/terms', '/terms-of-service');
+Route::permanentRedirect('/terms-and-conditions', '/terms-of-service');
+Route::permanentRedirect('/terms-conditions', '/terms-of-service');
 Route::permanentRedirect('/portfolios', '/projects');
 Route::permanentRedirect('/portfolios/view/{any}/{name?}', '/projects');
 Route::permanentRedirect('/portfolio', '/projects');

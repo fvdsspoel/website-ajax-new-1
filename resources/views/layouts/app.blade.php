@@ -200,7 +200,7 @@
             </div>
             <div class="footer-bottom">
                 <span>&copy; {{ date('Y') }} Ajax Trading Corporation. {{ __('site.footer.rights') }}</span>
-                <span>San Pablo City, Laguna · Office in Makati City</span>
+                <span>San Pablo City, Laguna · Office in Makati City · <a href="{{ route('legal.privacy') }}">Privacy Policy</a> · <a href="{{ route('legal.terms') }}">Terms of Service</a></span>
             </div>
         </div>
     </footer>
