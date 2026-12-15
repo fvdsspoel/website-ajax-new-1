@@ -8,8 +8,16 @@
     <li><strong>What you send us:</strong> your name, phone number, e-mail, address or area, your project details and any file or photo you upload when you ask for a quote, use "Design your space", or chat with us.</li>
     <li><strong>Chat:</strong> the messages you write in the website chat. A random code in a cookie (kept 30 days) lets the chat show you our reply when you come back.</li>
     <li><strong>Visits:</strong> the website counts its own visits — the page, the kind of device, the language, the page you came from and taps on Call / Messenger / Viber / WhatsApp. Your IP address is not stored; a visit is counted with a code that changes every day.</li>
-    <li>We do not use advertising trackers on this website unless this policy says so.</li>
+    <li><strong>Advertising:</strong> only if you click “Accept all” in the cookie banner, Google (Google Ads) and Facebook (Meta Pixel) may set cookies to measure which of our ads bring visitors and requests. See “Cookies” below.</li>
 </ul>
+
+<h2 id="cookies">Cookies</h2>
+<p>When you first visit, the website asks which cookies you allow. You can change your choice any time with “Cookie settings” at the bottom of every page.</p>
+<ul>
+    <li><strong>Necessary (always on):</strong> keep the website working and secure — your session, your language, the form security code, your cookie choice (6 months), and the chat code (30 days, only once you start a chat).</li>
+    <li><strong>Advertising (only with “Accept all”):</strong> Google Ads and the Meta Pixel, to measure our ads on Google and Facebook. With “Only necessary” these are switched off.</li>
+</ul>
+<p>The website's own visit counter uses no cookies.</p>
 
 <h2>2. Why we use it</h2>
 <ul>

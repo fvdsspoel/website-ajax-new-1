@@ -454,6 +454,15 @@ return [
         'wa_text' => 'Hi Ajax! Itutuloy ko ang chat ko sa website (code: :code)',
     ],
 
+    'cookies' => [
+        'title' => 'Gumagamit kami ng cookies',
+        'text' => 'Gumagamit kami ng cookies para gumana ang website at ang chat, at kung papayag ka, para masukat ang mga ad namin sa Google at Facebook. Mababago mo ito anumang oras sa “Cookie settings” sa ibaba ng page.',
+        'accept' => 'Tanggapin lahat',
+        'necessary' => 'Kailangan lang',
+        'policy' => 'Privacy Policy',
+        'settings' => 'Cookie settings',
+    ],
+
     'footer' => [
         'tagline' => 'Modular kitchen, wardrobe at custom furniture — dinisenyo kasama ka at ginawa sa sarili naming factory sa San Pablo City, Laguna.',
         'explore' => 'Tuklasin',

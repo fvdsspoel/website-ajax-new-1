@@ -455,6 +455,15 @@ return [
         'wa_text' => 'Hi Ajax! Padayonon nako akong chat sa website (code: :code)',
     ],
 
+    'cookies' => [
+        'title' => 'Naggamit mi og cookies',
+        'text' => 'Naggamit mi og cookies aron mogana ang website ug ang chat, ug kon motugot ka, aron masukod ang among mga ad sa Google ug Facebook. Mausab nimo kini bisan kanus-a sa “Cookie settings” sa ubos sa page.',
+        'accept' => 'Dawata tanan',
+        'necessary' => 'Kinahanglanon ra',
+        'policy' => 'Privacy Policy',
+        'settings' => 'Cookie settings',
+    ],
+
     'footer' => [
         'tagline' => 'Modular kitchen, wardrobe ug custom furniture — gidisenyo uban nimo ug gihimo sa among kaugalingong factory sa San Pablo City, Laguna.',
         'explore' => 'Susiha',

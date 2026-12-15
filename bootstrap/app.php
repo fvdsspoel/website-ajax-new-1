@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Before the routes: /index.php is not a page of its own (Search Console, 26 November 2026).
         $middleware->prepend(\App\Http\Middleware\CleanUrl::class);
+        // The cookie banner's choice is written by the browser (public/js/app.js), not encrypted.
+        $middleware->encryptCookies(except: ['ajax_consent']);
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\ApplySiteTexts::class,

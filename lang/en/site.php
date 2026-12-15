@@ -452,6 +452,15 @@ return [
         'wa_text' => 'Hi Ajax! I am continuing my website chat (code: :code)',
     ],
 
+    'cookies' => [
+        'title' => 'We use cookies',
+        'text' => 'We use cookies so the website and the chat work and, if you allow it, to measure our ads on Google and Facebook. You can change this any time under “Cookie settings” at the bottom of the page.',
+        'accept' => 'Accept all',
+        'necessary' => 'Only necessary',
+        'policy' => 'Privacy Policy',
+        'settings' => 'Cookie settings',
+    ],
+
     'footer' => [
         'tagline' => 'Modular kitchens, wardrobes and custom furniture — designed with you and built in our own factory in San Pablo City, Laguna.',
         'explore' => 'Explore',

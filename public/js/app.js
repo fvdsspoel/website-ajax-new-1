@@ -336,3 +336,23 @@ document.addEventListener('click', function (ev) {
         items.forEach(function (el) { el.classList.add('is-in'); });
     }
 })();
+
+// Cookie consent: remember the choice 6 months and switch Google / Facebook on or off.
+(function () {
+    var banner = document.getElementById('cookie-banner');
+    if (!banner) return;
+    function choose(value) {
+        var secure = location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = 'ajax_consent=' + value + '; Max-Age=' + (180 * 86400) + '; Path=/; SameSite=Lax' + secure;
+        var state = value === 'all' ? 'granted' : 'denied';
+        if (window.gtag) gtag('consent', 'update', { ad_storage: state, analytics_storage: state, ad_user_data: state, ad_personalization: state });
+        if (window.fbq) fbq('consent', value === 'all' ? 'grant' : 'revoke');
+        banner.hidden = true;
+    }
+    banner.querySelectorAll('[data-consent]').forEach(function (b) {
+        b.addEventListener('click', function () { choose(b.getAttribute('data-consent')); });
+    });
+    document.querySelectorAll('[data-cookie-settings]').forEach(function (b) {
+        b.addEventListener('click', function () { banner.hidden = false; banner.querySelector('[data-consent="all"]').focus(); });
+    });
+})();

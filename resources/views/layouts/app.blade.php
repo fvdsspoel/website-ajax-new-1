@@ -72,10 +72,21 @@
     </script>
     @stack('schema')
 
+    @php
+        // Cookie consent (Data Privacy Act): Google and Facebook may set cookies only after "Accept all".
+        $consentChoice = request()->cookie('ajax_consent');
+        $adsAllowed = $consentChoice === 'all';
+    @endphp
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments)}
+        gtag('consent', 'default', {ad_storage: '{{ $adsAllowed ? 'granted' : 'denied' }}', analytics_storage: '{{ $adsAllowed ? 'granted' : 'denied' }}', ad_user_data: '{{ $adsAllowed ? 'granted' : 'denied' }}', ad_personalization: '{{ $adsAllowed ? 'granted' : 'denied' }}', wait_for_update: 500});
+    </script>
     @if (config('company.meta_pixel_id'))
         {{-- Meta Pixel: lets Facebook ads see who sent a quote request (event "Lead") --}}
         <script>
             !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+            @unless ($adsAllowed) fbq('consent', 'revoke'); @endunless
             fbq('init', @json(config('company.meta_pixel_id'))); fbq('track', 'PageView');
         </script>
     @endif
@@ -87,7 +98,7 @@
     @if ($gIds)
         {{-- Google tag (GA4 and/or Google Ads) — one loader for both --}}
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gIds[0] }}"></script>
-        <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());@foreach ($gIds as $gId)gtag('config',@json($gId));@endforeach</script>
+        <script>gtag('js',new Date());@foreach ($gIds as $gId)gtag('config',@json($gId));@endforeach</script>
     @endif
     <script>
         {{-- One call for every "lead sent" moment (quote form, design request): Meta "Lead", GA4 "generate_lead", Google Ads "Request quote" --}}
@@ -201,10 +212,22 @@
             </div>
             <div class="footer-bottom">
                 <span>&copy; {{ date('Y') }} Ajax Trading Corporation. {{ __('site.footer.rights') }}</span>
-                <span>San Pablo City, Laguna · Office in Makati City · <a href="{{ route('legal.privacy') }}">Privacy Policy</a> · <a href="{{ route('legal.terms') }}">Terms of Service</a></span>
+                <span>San Pablo City, Laguna · Office in Makati City · <a href="{{ route('legal.privacy') }}">Privacy Policy</a> · <a href="{{ route('legal.terms') }}">Terms of Service</a> · <button type="button" class="link-btn" data-cookie-settings>{{ __('site.cookies.settings') }}</button></span>
             </div>
         </div>
     </footer>
+
+    {{-- Cookie consent: shown until the visitor chooses; "Cookie settings" in the footer opens it again --}}
+    <section class="cookie-banner" id="cookie-banner" role="dialog" aria-labelledby="cookie-title" aria-describedby="cookie-text" @if ($consentChoice) hidden @endif>
+        <div>
+            <h2 id="cookie-title">{{ __('site.cookies.title') }}</h2>
+            <p id="cookie-text">{{ __('site.cookies.text') }} <a href="{{ route('legal.privacy') }}#cookies">{{ __('site.cookies.policy') }}</a></p>
+        </div>
+        <div class="cookie-actions">
+            <button type="button" class="btn btn--line" data-consent="necessary">{{ __('site.cookies.necessary') }}</button>
+            <button type="button" class="btn btn--primary" data-consent="all">{{ __('site.cookies.accept') }}</button>
+        </div>
+    </section>
 
     {{-- Floating contact: Messenger, Viber, call — and the live chat with Maya (answers via the CRM) --}}
     <div class="fab-dock">
