@@ -825,3 +825,18 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
   .site-footer li a { display: inline-block; padding: 10px 0; }
   .footer-bottom a, .footer-bottom button { display: inline-block; padding: 10px 0; }
 }
+
+/* Home on phones: card groups become a sideways swipe row (the next card peeks in), so the page is much shorter */
+@media (max-width: 719px) {
+  .page-home .bento, .page-home .projects--home, .page-home .features, .page-home .steps, .page-home .visit {
+    display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; gap: 12px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+    margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter));
+    padding: 0 var(--gutter) 6px; scroll-padding-left: var(--gutter); scrollbar-width: none;
+  }
+  .page-home .bento::-webkit-scrollbar, .page-home .projects--home::-webkit-scrollbar, .page-home .features::-webkit-scrollbar,
+  .page-home .steps::-webkit-scrollbar, .page-home .visit::-webkit-scrollbar { display: none; }
+  .page-home .bento > *, .page-home .projects--home > *, .page-home .features > *, .page-home .steps > *, .page-home .visit > * { scroll-snap-align: start; min-width: 0; }
+  .page-home .bento .tile { min-height: 320px; }
+  .page-home .feature:hover { transform: none; }
+}

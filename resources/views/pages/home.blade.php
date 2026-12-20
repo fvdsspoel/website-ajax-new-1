@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('body_class', 'page-home')
 
 @section('content')
 @php
