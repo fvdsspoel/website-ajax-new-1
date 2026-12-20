@@ -14,11 +14,11 @@
 @endphp
 
 @section('content')
-<section class="section" style="padding-top:calc(var(--head) + 40px)">
+<section class="section design-top">
     <div class="wrap">
-        <div class="section-head" style="margin-bottom:28px">
+        <div class="section-head design-head">
             <span class="eyebrow">{{ $d['eyebrow'] }}</span>
-            <h1 class="h2" style="font-size:clamp(32px,5.5vw,56px)">{{ $d['title'] }}</h1>
+            <h1 class="h2">{{ $d['title'] }}</h1>
             <p class="lead">{{ $d['lead'] }}</p>
         </div>
 
