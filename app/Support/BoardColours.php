@@ -63,6 +63,10 @@ class BoardColours
             return null;
         }
         $safe = preg_replace('/[^A-Za-z0-9.-]/', '_', $code);
+        // the cleaned copy first (no reflections, true colour: php artisan boards:clean)
+        if (is_file(public_path("images/boards/clean/{$safe}.jpg"))) {
+            return "images/boards/clean/{$safe}.jpg";
+        }
         foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
             if (is_file(public_path("images/boards/{$safe}.{$ext}"))) {
                 return "images/boards/{$safe}.{$ext}";

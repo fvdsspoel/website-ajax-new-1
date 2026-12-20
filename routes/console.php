@@ -20,3 +20,30 @@ Artisan::command('website:invite {name} {--role=editor}', function () {
     $this->line('');
     $this->line('  Open '.rtrim(config('app.url'), '/').'/admin/join and type this code. It works once.');
 })->purpose('Make a one-time code for a new back-office login');
+
+// (20 December 2026) Clean the board photos copied from the ERP (reflections, colour cast) for the design drawing.
+Artisan::command('boards:clean {--sheet : also write public/tmp-boards-clean.jpg, all clean photos side by side}', function () {
+    $n = 0;
+    foreach (glob(public_path('images/boards/*.*')) as $f) {
+        if (\App\Support\BoardPhotoCleaner::clean($f)) {
+            $n++;
+        }
+    }
+    $this->info("clean: $n");
+    if ($this->option('sheet') && class_exists(\Imagick::class)) {
+        $m = new \Imagick;
+        foreach (glob(public_path('images/boards/clean/*.jpg')) as $f) {
+            $i = new \Imagick($f);
+            $i->thumbnailImage(120, 120, true, true);
+            $d = new \ImagickDraw;
+            $d->setFontSize(11);
+            $d->setFillColor('white');
+            $i->annotateImage($d, 2, 116, 0, pathinfo($f, PATHINFO_FILENAME));
+            $m->addImage($i);
+        }
+        $s = $m->montageImage(new \ImagickDraw, '9x', '124x124+2+2', \Imagick::MONTAGEMODE_CONCATENATE, '0');
+        $s->setImageFormat('jpg');
+        $s->writeImage(public_path('tmp-boards-clean.jpg'));
+        $this->info('sheet written');
+    }
+})->purpose('Clean the board photos for the design drawing');
