@@ -125,7 +125,7 @@ class DesignController extends Controller
             abort(404);
         }
 
-        return response($svg, 200, ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'public, max-age=86400']);
+        return response($svg, 200, ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'public, max-age=3600']);
     }
 
     /** The visitor's design page — the link in his e-mail. The first visit tells the CRM that his address is real. */
@@ -157,8 +157,13 @@ class DesignController extends Controller
             return null;
         }
 
+        $colour = $d->colour !== 'advise' ? $d->colour : null;
+        // (20 December 2026) a new address when the board photo changes: e-mail apps and browsers keep pictures
+        $photo = BoardColours::photo($colour);
+        $v = $photo ? substr(md5($photo.filemtime(public_path($photo))), 0, 8) : null;
+
         return route('design.preview', array_filter(['room' => $d->room, 'style' => $d->style ?? 'handleless',
-            'colour' => $d->colour !== 'advise' ? $d->colour : null, 'format' => $format === 'png' ? 'png' : null]));
+            'colour' => $colour, 'format' => $format === 'png' ? 'png' : null, 'v' => $v]));
     }
 
     /** @return array{room:string, style:?string, colour:?string, colour_name:?string, colour_hex:?string} */
