@@ -64,7 +64,7 @@ class VisitorCounterTest extends TestCase
         $this->withHeaders($phone)->post('/t', ['e' => 'drop table', 'd' => 'x'])->assertNoContent();
 
         $this->withHeaders($phone + ['Accept' => 'application/json'])->post('/design-your-space', [
-            'name' => 'Ana Cruz', 'mobile' => '09171234567', 'room' => 'kitchen', 'next' => 'call',
+            'email' => 'ana@example.com', 'room' => 'kitchen',
         ])->assertOk()->assertJson(['success' => true]);
 
         $events = DB::table('site_events')->orderBy('id')->get();

@@ -56,79 +56,99 @@ class WebsiteTest extends TestCase
         }
     }
 
-    public function test_the_design_selector_sends_the_lead_with_its_files_to_the_crm(): void
+    private function designCrm(): void
     {
-        Http::fake(['crm.test/*' => Http::response(['ok' => true, 'id' => 1])]);
-
-        $this->post('/design-your-space', [
-            'name' => 'Ana Cruz', 'mobile' => '09171234567', 'city' => 'Sta. Rosa, Laguna',
-            'room' => 'kitchen', 'layout' => 'l_shape', 'size_m' => '4.2', 'style' => 'handleless', 'board' => 'marine',
-            'finish' => 'melamine', 'colour' => 'MP.Y2146', 'top' => 'sintered', 'next' => 'measure',
-            'visit_date' => now()->addDays(3)->toDateString(), 'visit_time' => 'morning', 'prefer' => 'viber', 'when' => 'asap',
-            'files' => [UploadedFile::fake()->image('plan.jpg', 800, 600)],
-        ], ['Accept' => 'application/json'])->assertOk()->assertJson(['success' => true]);
-
-        // only colours we really have (or "advise me") are accepted
-        $this->post('/design-your-space', ['name' => 'X', 'mobile' => '0917', 'colour' => 'wooddark'], ['Accept' => 'application/json'])->assertStatus(422);
-
-        Http::assertSent(function (HttpRequest $r) {
-            $body = $r->body();
-            return $r->url() === 'https://crm.test/api/inquiry'
-                && $r->isMultipart()
-                && str_contains($body, 'Ana Cruz')
-                && str_contains($body, 'Layout: L-shape')
-                && str_contains($body, 'Board: Marine plywood')
-                && str_contains($body, 'Colour: Cedar — melamine, wood (MP.Y2146)')
-                && str_contains($body, 'Next step: Measure at my place')
-                && str_contains($body, 'name="design_config[source]"')
-                && str_contains($body, 'website_design_selector')
-                && str_contains($body, 'filename="plan.jpg"')
-                && str_contains($body, 'name="channel"');
-        });
+        config(['services.crm.webchat_url' => 'https://crm.test/api/webchat', 'services.crm.webchat_key' => 'chat-key']);
+        Http::fake([
+            'crm.test/api/inquiry' => Http::response(['ok' => true, 'id' => 77]),
+            'crm.test/api/webchat/*' => Http::response(['ok' => true]),
+        ]);
     }
 
-    public function test_a_pvc_or_aluminium_board_is_sent_as_an_info_request_for_sales(): void
+    public function test_the_design_tool_sends_the_design_to_the_visitors_email_and_the_lead_to_the_crm(): void
     {
-        Http::fake(['crm.test/*' => Http::response(['ok' => true, 'id' => 2])]);
+        $this->designCrm();
 
-        $this->post('/design-your-space', ['name' => 'Carlo Dizon', 'mobile' => '09170000001', 'room' => 'kitchen', 'board' => 'pvc'], ['Accept' => 'application/json'])
-            ->assertOk()->assertJson(['success' => true]);
+        $res = $this->post('/design-your-space', ['email' => 'Ana.Cruz@Example.com', 'room' => 'kitchen', 'style' => 'handleless', 'colour' => 'MP.Y2146'],
+            ['Accept' => 'application/json'])->assertOk()->assertJson(['success' => true, 'emailed' => true]);
 
-        Http::assertSent(fn (HttpRequest $r) => str_contains($r['message'], 'INFO REQUEST: please send this customer information about PVC board (coming soon)')
-            && $r['design_config']['info_request'] === 'pvc_board');
+        $design = \App\Models\DesignRequest::sole();
+        $this->assertSame('ana.cruz@example.com', $design->email);
+        $this->assertSame(77, $design->crm_inquiry_id);
+        $this->assertNotNull($design->emailed_at);
+        $this->assertSame($design->url(), $res->json('url'));
 
-        $this->get('/design-your-space?lang=en')->assertSee('PETG marine plywood')->assertSee('White high-gloss PETG on marine plywood');
+        Http::assertSent(fn (HttpRequest $r) => $r->url() === 'https://crm.test/api/inquiry'
+            && str_contains($r['message'], 'Colour: Cedar — melamine, wood (MP.Y2146)')
+            && str_contains($r['message'], 'No mobile number given')
+            && $r['contact'] === 'ana.cruz@example.com'
+            && $r['design_config']['source'] === 'website_design_selector'
+            && $r['design_config']['email'] === 'ana.cruz@example.com');
+        Http::assertSent(fn (HttpRequest $r) => $r->url() === 'https://crm.test/api/webchat/design-email'
+            && $r->hasHeader('X-Api-Key', 'chat-key')
+            && $r['email'] === 'ana.cruz@example.com' && $r['inquiry_id'] === 77
+            && $r['room'] === 'Kitchen' && $r['style'] === 'Modern handleless' && $r['colour'] === 'Cedar (MP.Y2146)'
+            && str_starts_with($r['design_url'], 'http') && str_contains($r['design_url'], '/your-design/')
+            && str_contains($r['image_url'], 'images/design/email/kitchen-handleless.jpg'));
     }
 
-    public function test_a_lead_the_crm_does_not_take_is_kept_with_its_files(): void
+    public function test_opening_the_design_link_shows_the_design_and_verifies_the_email_once(): void
+    {
+        $this->designCrm();
+        $this->post('/design-your-space', ['email' => 'ben@example.com', 'name' => 'Ben Reyes', 'room' => 'wardrobe', 'style' => 'wood', 'colour' => 'MP.Y2146'],
+            ['Accept' => 'application/json'])->assertOk();
+        $design = \App\Models\DesignRequest::sole();
+
+        $this->get('/your-design/'.$design->token)->assertOk()
+            ->assertSee('Here is the design you made')->assertSee('Wardrobe / closet')->assertSee('Warm wood')->assertSee('Cedar')
+            ->assertSee('Our team is ready to help you')->assertSee('noindex', false);
+        $this->get('/your-design/'.$design->token)->assertOk();
+        $this->assertNotNull($design->fresh()->verified_at);
+        // the CRM hears it once (inquiry, e-mail, verified)
+        $this->assertCount(1, Http::recorded(fn (HttpRequest $r) => $r->url() === 'https://crm.test/api/webchat/design-verified'
+            && $r['inquiry_id'] === 77 && $r['email'] === 'ben@example.com'));
+
+        $this->get('/your-design/'.str_repeat('x', 40))->assertNotFound();
+    }
+
+    public function test_the_design_tool_needs_an_email_and_a_real_room_and_colour(): void
+    {
+        $this->designCrm();
+        $this->post('/design-your-space', ['room' => 'kitchen'], ['Accept' => 'application/json'])->assertStatus(422);
+        $this->post('/design-your-space', ['email' => 'not-an-email', 'room' => 'kitchen'], ['Accept' => 'application/json'])->assertStatus(422);
+        $this->post('/design-your-space', ['email' => 'a@example.com', 'room' => 'spaceship'], ['Accept' => 'application/json'])->assertStatus(422);
+        $this->post('/design-your-space', ['email' => 'a@example.com', 'room' => 'kitchen', 'colour' => 'wooddark'], ['Accept' => 'application/json'])->assertStatus(422);
+        Http::assertNothingSent();
+    }
+
+    public function test_when_the_crm_is_down_the_design_is_kept_and_the_visitor_is_told_we_will_contact_him(): void
     {
         Storage::fake('local');
+        config(['services.crm.webchat_url' => 'https://crm.test/api/webchat', 'services.crm.webchat_key' => 'chat-key']);
         Http::fake(['crm.test/*' => Http::response('down', 503)]);
 
-        $this->post('/design-your-space', [
-            'name' => 'Ben Reyes', 'mobile' => '09180000000',
-            'files' => [UploadedFile::fake()->create('floorplan.pdf', 120, 'application/pdf')],
-        ], ['Accept' => 'application/json'])->assertStatus(502)->assertJson(['success' => false]);
+        $this->post('/design-your-space', ['email' => 'carlo@example.com', 'room' => 'living'], ['Accept' => 'application/json'])
+            ->assertOk()->assertJson(['success' => true, 'emailed' => false]);
 
-        $dirs = Storage::disk('local')->directories('failed-leads');
-        $this->assertCount(1, $dirs);
-        $this->assertStringContainsString('Ben Reyes', Storage::disk('local')->get($dirs[0].'/lead.json'));
-        $this->assertCount(2, Storage::disk('local')->files($dirs[0]));      // lead.json + the PDF
+        $this->assertCount(1, Storage::disk('local')->directories('failed-leads'));
+        $this->assertNull(\App\Models\DesignRequest::sole()->emailed_at);
     }
 
-    public function test_the_selector_refuses_wrong_files_and_missing_contact(): void
+    public function test_the_design_page_has_four_steps_and_asks_for_the_email(): void
     {
-        Http::fake();
-        $this->post('/design-your-space', ['name' => 'X'], ['Accept' => 'application/json'])->assertStatus(422);
-        $this->post('/design-your-space', ['name' => 'X', 'mobile' => '0917', 'files' => [UploadedFile::fake()->create('virus.exe', 10)]], ['Accept' => 'application/json'])->assertStatus(422);
-        Http::assertNothingSent();
+        $this->get('/design-your-space?lang=en')->assertOk()
+            ->assertSee('Where shall we send your design?')->assertSee('Send me my design')->assertSee('Which colour do you like?')
+            ->assertDontSee('name="files[]"', false)->assertDontSee('name="layout"', false)->assertDontSee('name="board"', false);
+        $this->get('/design-your-space?lang=tl')->assertOk()->assertSee('Saan namin ipapadala ang design mo?');
+        $this->get('/design-your-space?lang=ceb')->assertOk()->assertSee('Asa namo ipadala ang imong design?');
     }
 
     public function test_a_robot_filling_the_hidden_field_sends_nothing(): void
     {
         Http::fake();
-        $this->post('/design-your-space', ['name' => 'Bot', 'mobile' => '1', 'website' => 'spam.example'], ['Accept' => 'application/json'])->assertOk();
+        $this->post('/design-your-space', ['email' => 'bot@example.com', 'room' => 'kitchen', 'website' => 'spam.example'], ['Accept' => 'application/json'])->assertOk();
         Http::assertNothingSent();
+        $this->assertSame(0, \App\Models\DesignRequest::count());
     }
 
     public function test_the_contact_form_goes_to_the_crm_in_english_whatever_the_language(): void

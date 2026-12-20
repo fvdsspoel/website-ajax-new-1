@@ -84,6 +84,24 @@ class DesignPictures
         return null;
     }
 
+    /**
+     * (20 December 2026) A picture of this room in this style that every e-mail app shows (JPG, full address), for the
+     * design e-mail: the uploaded photo first, then the JPG copy of the sample photo. No style: the first one there is.
+     */
+    public static function emailUrl(string $set, ?string $style): ?string
+    {
+        foreach ($style ? [$style] : self::STYLES as $st) {
+            if ($f = self::uploadedFile($set, $st)) {
+                return asset("uploads/design/{$set}-{$st}.jpg").'?v='.filemtime($f);
+            }
+            if (is_file($f = public_path("images/design/email/{$set}-{$st}.jpg"))) {
+                return asset("images/design/email/{$set}-{$st}.jpg").'?v='.filemtime($f);
+            }
+        }
+
+        return null;
+    }
+
     /** Where the current picture comes from: upload | sample | sketch. */
     public static function source(string $set, string $style): string
     {

@@ -2,17 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DesignRequest;
 use App\Services\CrmInquiryService;
-use Illuminate\Http\JsonResponse;
 use App\Support\BoardColours;
+use App\Support\DesignPictures;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
- * "Design your space": the visitor picks what, layout, style, finish and
- * colour, may upload a plan or photos, and asks for a call back, a measuring
- * visit or a showroom visit. No price is ever shown here — it all goes into
- * the CRM as a new inquiry, and sales calls back with a quotation.
+ * "Design your space" (design tool, 20 December 2026 — Sir Ferdinand: "show sample drawings, ask colour and look, and
+ * send it to their e-mail"): the visitor picks what, a style and a colour, and gives his e-mail address. He gets his
+ * design by e-mail (sent by the CRM, which has the mail server) with a link to his design page on this website; opening
+ * that link shows the address is real. The design is also a new inquiry in the CRM. No price is ever shown.
+ * (Before: 6 steps with layout, size, board, countertop, upload and name + mobile required — 1 of 24 visitors sent it.)
  */
 class DesignController extends Controller
 {
@@ -27,98 +31,110 @@ class DesignController extends Controller
     {
         // A field no person sees: a robot that fills it in gets a friendly answer and nothing is sent.
         if (filled($request->input('website'))) {
-            return response()->json(['success' => true]);
+            return response()->json(['success' => true, 'emailed' => true]);
         }
 
-        $keys = fn (string $path) => implode(',', array_keys(trans('site.design.'.$path, [], 'en')));
-        $layouts = collect(trans('site.design.layouts', [], 'en'))->flatMap(fn ($set) => array_keys($set))->unique()->implode(',');
-
+        $keys = fn (string $path) => array_keys(trans('site.design.'.$path, [], 'en'));
         $v = $request->validate([
-            'name' => 'required|string|max:150',
-            'mobile' => 'required|string|max:40',
-            'email' => 'nullable|email|max:150',
-            'city' => 'nullable|string|max:120',
-            'room' => 'nullable|in:'.$keys('rooms'),
-            'layout' => 'nullable|in:'.$layouts,
-            'size_m' => 'nullable|numeric|min:0.3|max:500',
-            'style' => 'nullable|in:'.$keys('styles'),
-            'board' => 'nullable|in:'.$keys('board_options'),
-            'finish' => 'nullable|in:'.$keys('finishes'),
+            'email' => 'required|email:rfc|max:150',
+            'name' => 'nullable|string|max:150',
+            'mobile' => 'nullable|string|max:40',
+            'room' => ['required', Rule::in($keys('rooms'))],
+            'style' => ['nullable', Rule::in($keys('styles'))],
             'colour' => ['nullable', Rule::in(array_merge(['advise'], array_keys(BoardColours::all())))],
-            'top' => 'nullable|in:'.$keys('tops'),
-            'note' => 'nullable|string|max:2000',
-            'next' => 'nullable|in:'.$keys('next_options'),
-            'visit_date' => 'nullable|date|after:today',
-            'visit_time' => 'nullable|in:'.$keys('visit_times'),
-            'prefer' => 'nullable|in:'.$keys('prefer_options'),
-            'when' => 'nullable|in:'.$keys('when_options'),
-            'files' => 'nullable|array|max:5',
-            'files.*' => 'file|mimes:jpg,jpeg,png,webp,pdf|extensions:jpg,jpeg,png,webp,pdf|max:8192',
-        ]);
+        ], [], ['email' => __('site.design.email_label')]);
 
-        // The CRM message is written in English for the sales team, whatever language the visitor used.
-        $en = fn (string $path, ?string $key) => $key ? (trans('site.design.'.$path.'.'.$key, [], 'en')) : null;
-        $name = fn ($x) => is_array($x) ? ($x['name'] ?? null) : $x;
-        $layoutSet = array_key_exists($v['room'] ?? '', trans('site.design.layouts', [], 'en')) ? $v['room'] : 'other';
-        $visit = in_array($v['next'] ?? null, ['measure', 'showroom'], true);
-
-        $lines = array_filter([
-            '[Website design selector]',
-            in_array($v['board'] ?? null, ['pvc', 'aluminium'], true)
-                ? 'INFO REQUEST: please send this customer information about '.$name($en('board_options', $v['board'])).' (coming soon)'
-                : null,
-            'Wants: '.($en('rooms', $v['room'] ?? null) ?? 'not chosen'),
-            isset($v['layout']) ? 'Layout: '.$en('layouts.'.$layoutSet, $v['layout']) : null,
-            isset($v['size_m']) ? 'Wall length about: '.$v['size_m'].' m' : null,
-            isset($v['style']) ? 'Style: '.$name($en('styles', $v['style'])) : null,
-            isset($v['board']) ? 'Board: '.$name($en('board_options', $v['board'])).(in_array($v['board'], ['pvc', 'aluminium'], true) ? ' (coming soon — info request)' : '') : null,
-            isset($v['finish']) ? 'Finish: '.$name($en('finishes', $v['finish'])) : null,
-            isset($v['colour']) ? 'Colour: '.($v['colour'] === 'advise' ? 'Not sure yet — advise me' : BoardColours::describe($v['colour'])) : null,
-            isset($v['top']) ? 'Countertop: '.$en('tops', $v['top']) : null,
-            'Next step: '.($name($en('next_options', $v['next'] ?? 'call')) ?? 'Call me back')
-                .($visit && ! empty($v['visit_date']) ? ' — '.$v['visit_date'].' '.($en('visit_times', $v['visit_time'] ?? 'any') ?? '') : ''),
-            isset($v['when']) ? 'Timing: '.$en('when_options', $v['when']) : null,
-            ! empty($v['city']) ? 'City / area: '.$v['city'] : null,
-            ! empty($v['email']) ? 'E-mail: '.$v['email'] : null,
-            'Website language: '.app()->getLocale(),
-            ! empty($request->file('files')) ? 'Files attached: '.count($request->file('files')) : 'No files — may need a site visit to measure',
-            ! empty($v['note']) ? "Note: ".$v['note'] : null,
+        $design = DesignRequest::create([
+            'token' => Str::random(40),
+            'room' => $v['room'],
+            'style' => $v['style'] ?? null,
+            'colour' => $v['colour'] ?? null,
+            'name' => $v['name'] ?? null,
+            'email' => strtolower(trim($v['email'])),
+            'mobile' => $v['mobile'] ?? null,
+            'locale' => app()->getLocale(),
         ]);
+        $l = $this->labels($design, 'en');   // the CRM is read by the sales team in English
 
         $sent = $this->crm->submit([
-            'name' => $v['name'],
-            'contact' => $v['mobile'],
-            'channel' => $v['prefer'] ?? 'call',
-            'message' => implode("\n", $lines),
+            'name' => $design->name ?: Str::before($design->email, '@'),
+            'contact' => $design->mobile ?: $design->email,
+            'channel' => $design->mobile ? 'call' : 'email',
+            'message' => implode("\n", array_filter([
+                '[Website design tool — the design was e-mailed to the client]',
+                'Wants: '.$l['room'],
+                $l['style'] ? 'Style: '.$l['style'] : null,
+                $l['colour'] ? 'Colour: '.$l['colour'] : null,
+                'E-mail: '.$design->email,
+                $design->mobile ? 'Mobile: '.$design->mobile : 'No mobile number given — reply by e-mail first',
+                'Design page: '.$design->url(),
+                'Website language: '.$design->locale,
+            ])),
             'design_config' => array_filter([
                 'source' => 'website_design_selector',
-                'section' => $v['room'] ?? null,
-                'type' => $v['room'] ?? null,
-                'layout' => $v['layout'] ?? null,
-                'length' => $v['size_m'] ?? null,
-                'style' => $v['style'] ?? null,
-                'board' => $v['board'] ?? null,
-                'info_request' => in_array($v['board'] ?? null, ['pvc', 'aluminium'], true) ? $v['board'].'_board' : null,
-                'finish' => $v['finish'] ?? null,
-                'colour' => $v['colour'] ?? null,
-                'countertop' => $v['top'] ?? null,
-                'next' => $v['next'] ?? 'call',
-                'visit_date' => $visit ? ($v['visit_date'] ?? null) : null,
-                'visit_time' => $visit ? ($v['visit_time'] ?? null) : null,
-                'timing' => $v['when'] ?? null,
-                'city' => $v['city'] ?? null,
-                'email' => $v['email'] ?? null,
-                'locale' => app()->getLocale(),
+                'section' => $design->room,
+                'type' => $design->room,
+                'style' => $design->style,
+                'colour' => $design->colour,
+                'email' => $design->email,
+                'mobile' => $design->mobile,
+                'design_url' => $design->url(),
+                'locale' => $design->locale,
             ], fn ($x) => $x !== null && $x !== ''),
-        ], $request->file('files', []));
+        ]);
+        $design->crm_inquiry_id = $sent ? $this->crm->lastId : null;
 
-        if ($sent) {
-            \App\Support\SiteStats::event($request, 'design_request', $v['room'] ?? null);
+        $emailed = $this->crm->designMail('email', array_filter([
+            'email' => $design->email,
+            'name' => $design->name,
+            'inquiry_id' => $design->crm_inquiry_id,
+            'room' => $l['room'],
+            'style' => $l['style'],
+            'colour' => $l['colour_name'],
+            'colour_hex' => $l['colour_hex'],
+            'design_url' => $design->url(),
+            'image_url' => DesignPictures::emailUrl($design->room, $design->style),
+        ], fn ($x) => $x !== null && $x !== ''));
+        $design->emailed_at = $emailed ? now() : null;
+        $design->save();
+
+        \App\Support\SiteStats::event($request, 'design_request', $design->room);
+
+        return response()->json(['success' => true, 'emailed' => $emailed, 'url' => $design->url()]);
+    }
+
+    /** The visitor's design page — the link in his e-mail. The first visit tells the CRM that his address is real. */
+    public function result(string $token)
+    {
+        $design = DesignRequest::where('token', $token)->firstOrFail();
+        if (! $design->verified_at) {
+            $design->update(['verified_at' => now()]);
+            if ($design->crm_inquiry_id) {
+                $this->crm->designMail('verified', ['inquiry_id' => $design->crm_inquiry_id, 'email' => $design->email]);
+            }
         }
 
-        return response()->json([
-            'success' => $sent,
-            'message' => $sent ? __('site.design.success_title') : __('site.design.error'),
-        ], $sent ? 200 : 502);
+        return view('pages.design-result', [
+            'design' => $design,
+            'l' => $this->labels($design, app()->getLocale()),
+            'picture' => DesignPictures::url($design->room, $design->style ?? 'handleless'),
+            'colourInfo' => $design->colour ? (BoardColours::all()[$design->colour] ?? null) : null,
+        ]);
+    }
+
+    /** @return array{room:string, style:?string, colour:?string, colour_name:?string, colour_hex:?string} */
+    private function labels(DesignRequest $d, string $locale): array
+    {
+        $style = $d->style ? trans('site.design.styles.'.$d->style, [], $locale) : null;
+        $c = $d->colour && $d->colour !== 'advise' ? (BoardColours::all()[$d->colour] ?? null) : null;
+        $advise = trans('site.design.colour_advise', [], $locale);
+
+        return [
+            'room' => (string) trans('site.design.rooms.'.$d->room, [], $locale),
+            'style' => is_array($style) ? ($style['name'] ?? null) : $style,
+            'colour' => $d->colour === 'advise' ? $advise : ($d->colour ? (BoardColours::describe($d->colour) ?? $d->colour) : null),
+            'colour_name' => $d->colour === 'advise' ? $advise : ($c ? $c['name'].' ('.$c['code'].')' : null),
+            'colour_hex' => $c['hex'] ?? null,
+        ];
     }
 }

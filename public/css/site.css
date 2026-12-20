@@ -840,3 +840,29 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
   .page-home .bento .tile { min-height: 320px; }
   .page-home .feature:hover { transform: none; }
 }
+
+/* (20 December 2026) Design tool: the chosen style on top of the colour step, the e-mail step, the design page */
+.colour-preview { position: relative; margin: 0 0 14px; border-radius: var(--radius); overflow: hidden; aspect-ratio: 16 / 9; background: var(--sand); }
+.colour-preview > img, .colour-preview > svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.colour-preview-tag { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: rgba(255, 255, 255, .94); font-weight: 700; font-size: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .15); }
+.colour-preview-tag .cp-chip { width: 26px; height: 26px; margin: 0; flex: none; }
+.email-why { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 16px; padding: 12px 14px; border-radius: var(--radius); background: var(--sand); font-size: 15px; }
+.email-why svg { flex: none; width: 22px; height: 22px; color: var(--green); margin-top: 1px; }
+.result-grid { display: grid; gap: 28px; align-items: start; }
+@media (min-width: 1000px) { .result-grid { grid-template-columns: 1.3fr .9fr; gap: 48px; } .result-help { position: sticky; top: calc(var(--head) + 16px); } }
+.result-title { font-size: clamp(28px, 5vw, 48px); }
+.result-pic { position: relative; margin: 20px 0 8px; border-radius: var(--radius-lg); overflow: hidden; background: var(--sand); }
+.result-pic > img, .result-pic > svg { display: block; width: 100%; height: auto; }
+.result-list { margin: 16px 0 0; display: grid; gap: 10px; }
+.result-list div { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.result-list dt { color: var(--muted); }
+.result-list dd { margin: 0; font-weight: 700; text-align: right; }
+.result-help { padding: 26px; border-radius: var(--radius-lg); background: var(--forest); color: var(--white); display: grid; gap: 14px; }
+.result-help h2 { font-size: 24px; color: var(--white); }
+.result-help p { color: rgba(255, 255, 255, .82); }
+.result-actions { display: grid; gap: 10px; }
+.result-actions .btn { justify-content: center; }
+.result-measure { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.result-measure svg { flex: none; width: 22px; height: 22px; color: var(--gold); }
+.result-help .link-arrow { color: var(--gold-2); }
+.result-help .btn--line { color: var(--white); border-color: rgba(255, 255, 255, .55); background: transparent; }

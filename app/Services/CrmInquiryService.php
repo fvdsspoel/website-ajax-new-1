@@ -21,6 +21,9 @@ use Illuminate\Support\Str;
  */
 class CrmInquiryService
 {
+    /** The CRM's number of the inquiry made by the last submit() (null: none). */
+    public ?int $lastId = null;
+
     /** @param UploadedFile[] $files */
     public function submit(array $payload, array $files = []): bool
     {
@@ -41,6 +44,7 @@ class CrmInquiryService
                 $this->keep($payload, $files, 'CRM answered '.$response->status().': '.mb_substr($response->body(), 0, 300));
                 return false;
             }
+            $this->lastId = is_numeric($response->json('id')) ? (int) $response->json('id') : null;
 
             return true;
         } catch (\Throwable $e) {
@@ -92,5 +96,31 @@ class CrmInquiryService
             report($e);
         }
         Log::error('Website lead NOT sent to the CRM — kept in storage/app/'.$dir, ['reason' => $reason, 'name' => $payload['name'] ?? null, 'contact' => $payload['contact'] ?? null]);
+    }
+
+    /**
+     * (20 December 2026) The design tool: the CRM sends the visitor his design by e-mail (it has the mail server), or
+     * notes that he opened the design link (his address is real). Server to server, with the website chat's key.
+     */
+    public function designMail(string $what, array $data): bool
+    {
+        $base = rtrim((string) config('services.crm.webchat_url'), '/');
+        $key = (string) config('services.crm.webchat_key');
+        if ($base === '' || $key === '') {
+            Log::warning('Design tool: CRM_WEBCHAT_URL / CRM_WEBCHAT_API_KEY not set, no design e-mail');
+            return false;
+        }
+        try {
+            $r = Http::withHeaders(['X-Api-Key' => $key])->acceptJson()->connectTimeout(5)->timeout(30)
+                ->post($base.'/'.($what === 'verified' ? 'design-verified' : 'design-email'), $data);
+            if (! $r->successful()) {
+                Log::error('Design tool: CRM answered '.$r->status().' to '.$what, ['body' => mb_substr($r->body(), 0, 300)]);
+            }
+
+            return $r->successful();
+        } catch (\Throwable $e) {
+            Log::error('Design tool: CRM unreachable for '.$what, ['error' => $e->getMessage()]);
+            return false;
+        }
     }
 }

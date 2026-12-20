@@ -29,6 +29,8 @@ Route::view('/terms-of-service', 'pages.legal.terms')->name('legal.terms');
 // Design selector + upload your plan → CRM inquiry (with files).
 Route::get('/design-your-space', [DesignController::class, 'show'])->name('design');
 Route::post('/design-your-space', [DesignController::class, 'submit'])->middleware('throttle:8,1')->name('design.submit');
+// (20 December 2026) The visitor's design, the link in his design e-mail (opening it verifies his address).
+Route::get('/your-design/{token}', [DesignController::class, 'result'])->where('token', '[A-Za-z0-9]{40}')->name('design.result');
 
 Route::get('/contact', [QuoteController::class, 'create'])->name('quote.create');
 Route::post('/contact', [QuoteController::class, 'store'])->middleware('throttle:8,1')->name('quote.store');
