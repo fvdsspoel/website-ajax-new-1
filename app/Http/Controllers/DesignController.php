@@ -118,7 +118,7 @@ class DesignController extends Controller
         $svg = str_replace('<svg viewBox', '<svg width="800" height="600" viewBox', $svg);
 
         if ($request->query('format') === 'png') {
-            $png = DesignPictures::png($svg, "v2-{$room}-{$style}-".($colour ? preg_replace('/[^A-Za-z0-9.-]/', '_', $colour) : 'none'));
+            $png = DesignPictures::png($svg, substr(md5($svg), 0, 10)."-{$room}-{$style}-".($colour ? preg_replace('/[^A-Za-z0-9.-]/', '_', $colour) : 'none'));
             if ($png) {
                 return response()->file($png, ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=604800']);
             }
