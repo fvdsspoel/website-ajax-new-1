@@ -89,7 +89,7 @@ class WebsiteTest extends TestCase
             && $r['email'] === 'ana.cruz@example.com' && $r['inquiry_id'] === 77
             && $r['room'] === 'Kitchen' && $r['style'] === 'Modern handleless' && $r['colour'] === 'Cedar (MP.Y2146)'
             && str_starts_with($r['design_url'], 'http') && str_contains($r['design_url'], '/your-design/')
-            && str_contains($r['image_url'], 'images/design/email/kitchen-handleless.jpg'));
+            && (str_contains($r['image_url'], 'design-preview?') || str_contains($r['image_url'], 'images/design/email/kitchen-handleless.jpg')));
     }
 
     public function test_opening_the_design_link_shows_the_design_and_verifies_the_email_once(): void
@@ -109,6 +109,22 @@ class WebsiteTest extends TestCase
             && $r['inquiry_id'] === 77 && $r['email'] === 'ben@example.com'));
 
         $this->get('/your-design/'.str_repeat('x', 40))->assertNotFound();
+    }
+
+    public function test_the_drawing_is_painted_in_the_chosen_colour_also_a_wood_decor(): void
+    {
+        // (20 December 2026, Sir Ferdinand: "Smoked Walnut but you show white gloss?")
+        $res = $this->get('/design-preview?room=wardrobe&style=gloss&colour=HPL.7717')->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
+        $svg = $res->getContent();
+        $this->assertStringContainsString('#5b4334', $svg);           // the walnut colours
+        $this->assertStringContainsString('-col)', $svg);             // the doors use them
+        $this->assertStringNotContainsString('url(#pv-wardrobe-gloss-gloss)', $svg); // not the white gloss doors
+        $this->get('/design-preview?room=spaceship&style=x&colour=nope')->assertOk();  // unknown values: a kitchen, no colour
+
+        // the design e-mail gets a plain colour, never a CSS gradient
+        $this->designCrm();
+        $this->post('/design-your-space', ['email' => 'w@example.com', 'room' => 'wardrobe', 'style' => 'gloss', 'colour' => 'HPL.7717'], ['Accept' => 'application/json'])->assertOk();
+        Http::assertSent(fn (HttpRequest $r) => str_ends_with($r->url(), '/design-email') && $r['colour_hex'] === '#5b4334');
     }
 
     public function test_the_design_tool_needs_an_email_and_a_real_room_and_colour(): void

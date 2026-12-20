@@ -72,17 +72,24 @@
         var box = document.getElementById('sum-thumb');
         // own ids for the copies: hidden gradients of the original drawing don't paint
         box.innerHTML = html.replace(/sk-/g, 'sum-sk-'); box.hidden = !html || !form.querySelector('input[name="style"]:checked');
+        // (20 December 2026) The colour step: the drawing of the chosen room and style, painted in the tapped colour.
         var top = document.getElementById('colour-thumb');
-        top.innerHTML = html.replace(/sk-/g, 'cp-sk-');
         var chip = form.querySelector('input[name="colour"]:checked');
-        if (chip && html) {
+        var q = 'room=' + encodeURIComponent(val('room') || 'kitchen') + '&style=' + encodeURIComponent(val('style') || 'handleless')
+            + (chip && chip.value !== 'advise' ? '&colour=' + encodeURIComponent(chip.value) : '');
+        var img = top.querySelector('img');
+        if (!img) { img = document.createElement('img'); img.alt = ''; top.innerHTML = ''; top.appendChild(img); }
+        var src = top.dataset.preview + '?' + q;
+        if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+        var old = top.querySelector('.colour-preview-tag'); if (old) old.remove();
+        if (chip) {
             var c = chip.parentNode.querySelector('.cp-chip');
             var tag = document.createElement('span'); tag.className = 'colour-preview-tag';
-            var dot = c ? c.cloneNode(true) : document.createElement('i');
-            tag.appendChild(dot); tag.appendChild(document.createTextNode(' ' + chip.dataset.label));
+            tag.appendChild(c ? c.cloneNode(true) : document.createElement('i'));
+            tag.appendChild(document.createTextNode(' ' + chip.dataset.label));
             top.appendChild(tag);
         }
-        top.hidden = !html;
+        top.hidden = !val('room');
     }
 
     // On phones: the choices, listed on the last step before sending.

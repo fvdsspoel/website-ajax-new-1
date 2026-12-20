@@ -81,7 +81,7 @@
                 {{-- 3. Colour: the chosen style on top, the board colours below --}}
                 <fieldset class="pane" data-step="2" style="border:0;padding:0;margin:0">
                     <legend class="q">{{ $d['q_colour_step'] }}</legend>
-                    <div class="colour-preview" id="colour-thumb" hidden></div>
+                    <div class="colour-preview" id="colour-thumb" data-preview="{{ route('design.preview') }}" hidden></div>
                     <p class="hint" style="margin:0 0 12px">{{ $d['colour_step_hint'] }}</p>
                     <div class="colour-pick" data-colour-pick>
                         <div class="cp-tabs" data-cp-groups>

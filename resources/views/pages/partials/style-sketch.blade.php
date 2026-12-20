@@ -7,9 +7,11 @@
 @php
     $u = ($prefix ?? 'sk').'-'.$set.'-'.$style;   // own ids per use, so a copy elsewhere on the page never borrows hidden gradients
     $C = ['line' => '#bfb5a4', 'white' => '#f6f4ef', 'dark' => "url(#$u-dark)", 'darkEdge' => '#151618', 'glass' => "url(#$u-mirror)"];
+    // (20 December 2026) The client's own board colour (design tool): every door and drawer in that colour.
+    $sw = \App\Support\BoardColours::swatch($colour ?? null);
     $isDark = $style === 'dark';
     $handles = $style === 'handles';
-    $fill = fn ($part = 'base') => match ($style) {
+    $fill = fn ($part = 'base') => $sw ? (($style === 'twotone' && $part === 'top') ? $C['white'] : "url(#$u-col)") : match ($style) {
         'wood' => "url(#$u-wood)",
         'dark' => $C['dark'],
         'gloss' => "url(#$u-gloss)",
@@ -20,10 +22,10 @@
     $groove = $isDark ? '#0c0c0d' : 'rgba(70,52,34,.45)';
 
     // Panel with soft light (top-left bright, bottom darker) and a gloss streak for high-gloss.
-    $panel = function ($x, $y, $w, $h, $part) use ($fill, $edge, $style, $u) {
+    $panel = function ($x, $y, $w, $h, $part) use ($fill, $edge, $style, $u, $sw) {
         $s = "<rect x='$x' y='$y' width='$w' height='$h' rx='1.4' fill='{$fill($part)}' stroke='$edge' stroke-width='1'/>";
         $s .= "<rect x='$x' y='$y' width='$w' height='$h' rx='1.4' fill='url(#$u-".($style === 'dark' ? 'shadeDark' : 'shade').")'/>";   // matt dark: almost no sheen
-        if ($style === 'gloss') {
+        if ($style === 'gloss' || ($sw['gloss'] ?? false)) {
             $s .= "<path d='M".($x + $w * .14).' '.($y + 3).'H'.($x + $w * .34).'L'.($x + $w * .12).' '.($y + $h - 3).'H'.($x + 3).'V'.($y + $h * .55)."Z' fill='#fff' opacity='.7'/>";
             $s .= "<path d='M".($x + $w * .44).' '.($y + 3).'H'.($x + $w * .5).'L'.($x + $w * .3).' '.($y + $h - 3).'H'.($x + $w * .24)."Z' fill='#fff' opacity='.5'/>";
         }
@@ -171,6 +173,18 @@
             <path d="M10 0C12 120 8 220 11 300M29 0C27 110 31 230 28 300M38 0C40 60 36 140 39 300" stroke="#d2a678" stroke-width=".8" fill="none" opacity=".7"/>
             <ellipse cx="20" cy="140" rx="2.2" ry="7" fill="none" stroke="#8c6038" stroke-width=".8" opacity=".5"/>
         </pattern>
+        @if ($sw)
+            {{-- the client's colour: stripes of its colours (a wood decor) with a soft grain --}}
+            <pattern id="{{ $u }}-col" width="60" height="300" patternUnits="userSpaceOnUse">
+                @foreach ($sw['colors'] as $i => $hex)
+                    <rect x="{{ round($i * 60 / count($sw['colors']), 2) }}" width="{{ round(60 / count($sw['colors']) + .5, 2) }}" height="300" fill="{{ $hex }}"/>
+                @endforeach
+                @if ($sw['wood'])
+                    <path d="M6 0C9 80 3 170 7 300M18 0C15 90 22 200 18 300M31 0C34 70 28 180 32 300M44 0C42 100 47 210 43 300M54 0C57 90 51 170 55 300" stroke="#000" stroke-width="1" fill="none" opacity=".18"/>
+                    <path d="M12 0C14 120 10 220 13 300M37 0C35 110 39 230 36 300" stroke="#fff" stroke-width=".8" fill="none" opacity=".12"/>
+                @endif
+            </pattern>
+        @endif
         <filter id="{{ $u }}-blur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="3"/></filter>
     </defs>
     <rect width="400" height="300" fill="url(#{{ $u }}-wall)"/>

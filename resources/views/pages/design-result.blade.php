@@ -20,15 +20,15 @@
                 <h1 class="h2 result-title">{{ __('site.design.result_title') }}</h1>
                 <p class="lead">{{ __('site.design.result_lead') }}</p>
                 <figure class="result-pic">
-                    @if ($picture)
-                        <img src="{{ $picture }}" alt="{{ $l['style'] }} {{ $l['room'] }}">
-                    @else
-                        @include('pages.partials.style-sketch', ['set' => $design->room, 'style' => $design->style ?? 'handleless', 'prefix' => 'res'])
-                    @endif
+                    <img src="{{ $drawing }}" alt="{{ $l['style'] }} {{ $l['room'] }}">
                     @if ($colourInfo)
                         <figcaption class="colour-preview-tag"><i class="cp-chip @if ($colourInfo['finish'] === 'gloss') is-gloss @endif" style="background:{{ $colourInfo['hex'] }}">@if (! empty($colourInfo['image']))<img src="{{ asset($colourInfo['image']) }}" alt="">@endif</i> {{ $colourInfo['name'] }}</figcaption>
                     @endif
                 </figure>
+                @if ($picture)
+                    <p class="subq" style="margin:18px 0 8px">{{ __('site.design.result_photo') }}</p>
+                    <figure class="result-pic result-pic--photo"><img src="{{ $picture }}" alt="" loading="lazy"></figure>
+                @endif
                 <p class="hint">{{ __('site.design.result_sample') }}</p>
                 <dl class="result-list">
                     <div><dt>{{ __('site.design.steps.0') }}</dt><dd>{{ $l['room'] }}</dd></div>

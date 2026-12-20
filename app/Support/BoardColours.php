@@ -34,4 +34,22 @@ class BoardColours
 
         return $c['name'].' — '.$group.', '.strtolower($finish).' ('.$c['code'].')';
     }
+
+    /**
+     * (20 December 2026) What a drawing needs to paint a board in this colour: its colours (a wood decor has several,
+     * its 'hex' is a CSS gradient), the main one, and whether it is a wood decor or high-gloss.
+     *
+     * @return array{colors: list<string>, main: string, wood: bool, gloss: bool}|null
+     */
+    public static function swatch(?string $code): ?array
+    {
+        $c = $code ? (self::all()[$code] ?? null) : null;
+        if (! $c) {
+            return null;
+        }
+        preg_match_all('/#[0-9a-fA-F]{6}/', (string) $c['hex'], $m);
+        $colors = $m[0] ?: ['#d8c7ad'];
+
+        return ['colors' => $colors, 'main' => $colors[0], 'wood' => $c['finish'] === 'wood', 'gloss' => $c['finish'] === 'gloss'];
+    }
 }

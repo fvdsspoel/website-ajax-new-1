@@ -94,7 +94,7 @@ class DesignController extends Controller
             'colour' => $l['colour_name'],
             'colour_hex' => $l['colour_hex'],
             'design_url' => $design->url(),
-            'image_url' => DesignPictures::emailUrl($design->room, $design->style),
+            'image_url' => $this->previewUrl($design, 'png') ?? DesignPictures::emailUrl($design->room, $design->style),
         ], fn ($x) => $x !== null && $x !== ''));
         $design->emailed_at = $emailed ? now() : null;
         $design->save();
@@ -102,6 +102,30 @@ class DesignController extends Controller
         \App\Support\SiteStats::event($request, 'design_request', $design->room);
 
         return response()->json(['success' => true, 'emailed' => $emailed, 'url' => $design->url()]);
+    }
+
+    /**
+     * (20 December 2026) The drawing of a room in a style, in the visitor's board colour — the design he is making
+     * (the colour step shows it as he taps colours; the design page and the e-mail show it too). SVG, or PNG for e-mail.
+     */
+    public function preview(Request $request)
+    {
+        $rooms = array_keys(trans('site.design.rooms', [], 'en'));
+        $room = in_array($request->query('room'), $rooms, true) ? $request->query('room') : 'kitchen';
+        $style = in_array($request->query('style'), DesignPictures::STYLES, true) ? $request->query('style') : 'handleless';
+        $colour = array_key_exists((string) $request->query('colour'), BoardColours::all()) ? (string) $request->query('colour') : null;
+        $svg = view('pages.partials.style-sketch', ['set' => $room, 'style' => $style, 'colour' => $colour, 'prefix' => 'pv'])->render();
+        $svg = str_replace('<svg viewBox', '<svg width="800" height="600" viewBox', $svg);
+
+        if ($request->query('format') === 'png') {
+            $png = DesignPictures::png($svg, "{$room}-{$style}-".($colour ? preg_replace('/[^A-Za-z0-9.-]/', '_', $colour) : 'none'));
+            if ($png) {
+                return response()->file($png, ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=604800']);
+            }
+            abort(404);
+        }
+
+        return response($svg, 200, ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'public, max-age=86400']);
     }
 
     /** The visitor's design page — the link in his e-mail. The first visit tells the CRM that his address is real. */
@@ -117,10 +141,22 @@ class DesignController extends Controller
 
         return view('pages.design-result', [
             'design' => $design,
+            'drawing' => $this->previewUrl($design, 'svg'),
             'l' => $this->labels($design, app()->getLocale()),
             'picture' => DesignPictures::url($design->room, $design->style ?? 'handleless'),
             'colourInfo' => $design->colour ? (BoardColours::all()[$design->colour] ?? null) : null,
         ]);
+    }
+
+    /** Address of the drawing of this design (null for PNG when the server cannot make pictures). */
+    private function previewUrl(DesignRequest $d, string $format): ?string
+    {
+        if ($format === 'png' && ! DesignPictures::canPng()) {
+            return null;
+        }
+
+        return route('design.preview', array_filter(['room' => $d->room, 'style' => $d->style ?? 'handleless',
+            'colour' => $d->colour !== 'advise' ? $d->colour : null, 'format' => $format === 'png' ? 'png' : null]));
     }
 
     /** @return array{room:string, style:?string, colour:?string, colour_name:?string, colour_hex:?string} */
@@ -135,7 +171,7 @@ class DesignController extends Controller
             'style' => is_array($style) ? ($style['name'] ?? null) : $style,
             'colour' => $d->colour === 'advise' ? $advise : ($d->colour ? (BoardColours::describe($d->colour) ?? $d->colour) : null),
             'colour_name' => $d->colour === 'advise' ? $advise : ($c ? $c['name'].' ('.$c['code'].')' : null),
-            'colour_hex' => $c['hex'] ?? null,
+            'colour_hex' => BoardColours::swatch($d->colour)['main'] ?? null,   // a wood decor's 'hex' is a CSS gradient
         ];
     }
 }

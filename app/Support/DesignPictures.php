@@ -102,6 +102,40 @@ class DesignPictures
         return null;
     }
 
+    /** (20 December 2026) This server can turn a drawing into a PNG (for e-mail apps, which do not show SVG). */
+    public static function canPng(): bool
+    {
+        return class_exists(\Imagick::class) && (bool) config('services.design_png', true);
+    }
+
+    /** The drawing as a PNG file, made once and kept (storage/app/public/design-png/{key}.png); null when it fails. */
+    public static function png(string $svg, string $key): ?string
+    {
+        $dir = storage_path('app/design-png');
+        $file = $dir.'/'.$key.'.png';
+        if (is_file($file)) {
+            return $file;
+        }
+        if (! self::canPng()) {
+            return null;
+        }
+        try {
+            @mkdir($dir, 0775, true);
+            $im = new \Imagick;
+            $im->setBackgroundColor(new \ImagickPixel('white'));
+            $im->readImageBlob($svg);
+            $im->setImageFormat('png');
+            $im->writeImage($file);
+            $im->clear();
+
+            return is_file($file) ? $file : null;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
+    }
+
     /** Where the current picture comes from: upload | sample | sketch. */
     public static function source(string $set, string $style): string
     {
