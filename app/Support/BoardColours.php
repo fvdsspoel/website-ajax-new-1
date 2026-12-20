@@ -63,7 +63,11 @@ class BoardColours
             return null;
         }
         $safe = preg_replace('/[^A-Za-z0-9.-]/', '_', $code);
-        // the cleaned copy first (no reflections, true colour: php artisan boards:clean)
+        // (20 December 2026) the supplier's own scan first (Monco invoice/catalogue, public/images/boards-supplier — in git)
+        if (is_file(public_path("images/boards-supplier/{$safe}.jpg"))) {
+            return "images/boards-supplier/{$safe}.jpg";
+        }
+        // then the cleaned ERP photo (no reflections: php artisan boards:clean)
         if (is_file(public_path("images/boards/clean/{$safe}.jpg"))) {
             return "images/boards/clean/{$safe}.jpg";
         }
