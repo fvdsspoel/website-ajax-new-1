@@ -25,7 +25,10 @@
                         <figcaption class="colour-preview-tag"><i class="cp-chip @if ($colourInfo['finish'] === 'gloss') is-gloss @endif" style="background:{{ $colourInfo['hex'] }}">@if (! empty($colourInfo['image']))<img src="{{ asset($colourInfo['image']) }}" alt="">@endif</i> {{ $colourInfo['name'] }}</figcaption>
                     @endif
                 </figure>
-                @if ($picture)
+                @if ($boardPhoto)
+                    <p class="subq" style="margin:18px 0 8px">{{ __('site.design.result_board', ['name' => $colourInfo['name'] ?? '']) }}</p>
+                    <figure class="result-pic result-pic--board"><img src="{{ $boardPhoto }}" alt="{{ $colourInfo['name'] ?? '' }}" loading="lazy"></figure>
+                @elseif ($picture)
                     <p class="subq" style="margin:18px 0 8px">{{ __('site.design.result_photo') }}</p>
                     <figure class="result-pic result-pic--photo"><img src="{{ $picture }}" alt="" loading="lazy"></figure>
                 @endif

@@ -118,7 +118,7 @@ class DesignController extends Controller
         $svg = str_replace('<svg viewBox', '<svg width="800" height="600" viewBox', $svg);
 
         if ($request->query('format') === 'png') {
-            $png = DesignPictures::png($svg, "{$room}-{$style}-".($colour ? preg_replace('/[^A-Za-z0-9.-]/', '_', $colour) : 'none'));
+            $png = DesignPictures::png($svg, "v2-{$room}-{$style}-".($colour ? preg_replace('/[^A-Za-z0-9.-]/', '_', $colour) : 'none'));
             if ($png) {
                 return response()->file($png, ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=604800']);
             }
@@ -145,6 +145,8 @@ class DesignController extends Controller
             'l' => $this->labels($design, app()->getLocale()),
             'picture' => DesignPictures::url($design->room, $design->style ?? 'handleless'),
             'colourInfo' => $design->colour ? (BoardColours::all()[$design->colour] ?? null) : null,
+            // (20 December 2026) the real photo of the chosen board (from the ERP) instead of a sample photo in another colour
+            'boardPhoto' => ($bp = BoardColours::photo($design->colour)) ? asset($bp) : null,
         ]);
     }
 

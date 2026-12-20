@@ -127,6 +127,30 @@ class WebsiteTest extends TestCase
         Http::assertSent(fn (HttpRequest $r) => str_ends_with($r->url(), '/design-email') && $r['colour_hex'] === '#5b4334');
     }
 
+    public function test_the_real_board_photo_lies_on_the_doors_and_on_the_design_page(): void
+    {
+        // (20 December 2026, Sir Ferdinand: the colour was not accurate) — the board photos come from the ERP.
+        $dir = public_path('images/boards');
+        @mkdir($dir, 0775, true);
+        $made = ! is_file("$dir/HPL.F9398.png");
+        $im = imagecreatetruecolor(40, 40);
+        imagefill($im, 0, 0, imagecolorallocate($im, 70, 50, 40));
+        imagepng($im, "$dir/HPL.F9398.png");
+        try {
+            $svg = $this->get('/design-preview?room=wardrobe&style=dark&colour=HPL.F9398')->assertOk()->getContent();
+            $this->assertStringContainsString('data:image/jpeg;base64,', $svg);
+            $this->assertStringContainsString('patternContentUnits="objectBoundingBox"', $svg);
+
+            $design = \App\Models\DesignRequest::create(['token' => str_repeat('b', 40), 'email' => 'b@example.com', 'room' => 'wardrobe', 'style' => 'dark', 'colour' => 'HPL.F9398', 'locale' => 'en']);
+            $this->get('/your-design/'.$design->token)->assertOk()->assertSee('The real board:', false)->assertSee('images/boards/HPL.F9398.png', false)
+                ->assertDontSee('Example photo of this style');
+        } finally {
+            if ($made) {
+                @unlink("$dir/HPL.F9398.png");
+            }
+        }
+    }
+
     public function test_the_design_tool_needs_an_email_and_a_real_room_and_colour(): void
     {
         $this->designCrm();

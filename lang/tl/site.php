@@ -278,6 +278,7 @@ return [
         'result_measure' => 'Gusto mo ng eksaktong design at libreng quotation? Ipadala ang sukat o litrato ng espasyo o plano mo, sa Messenger o Viber, o i-reply sa e-mail namin.',
         'result_again' => 'Gumawa ng isa pang design',
         'result_sample' => 'Iginuhit ang design mo sa kulay na pinili mo. Gagawin ito ng designer namin sa totoong sukat ng espasyo mo.',
+        'result_board' => 'Ang totoong board: :name',
         'result_photo' => 'Halimbawang litrato ng style na ito',
         'q_room' => 'Ano ang gusto mong ipagawa?',
         'q_layout' => 'Anong layout ang bagay sa espasyo mo?',

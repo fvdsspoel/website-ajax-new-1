@@ -9,6 +9,9 @@
     $C = ['line' => '#bfb5a4', 'white' => '#f6f4ef', 'dark' => "url(#$u-dark)", 'darkEdge' => '#151618', 'glass' => "url(#$u-mirror)"];
     // (20 December 2026) The client's own board colour (design tool): every door and drawer in that colour.
     $sw = \App\Support\BoardColours::swatch($colour ?? null);
+    // (20 December 2026) ...and the REAL board photo from the ERP on every door, when we have it (owner: the drawn
+    // stripes did not look like the board).
+    $tex = $sw ? \App\Support\BoardColours::texture($colour ?? null) : null;
     $isDark = $style === 'dark';
     $handles = $style === 'handles';
     $fill = fn ($part = 'base') => $sw ? (($style === 'twotone' && $part === 'top') ? $C['white'] : "url(#$u-col)") : match ($style) {
@@ -148,7 +151,7 @@
             $svg .= "<rect x='72' y='252' width='6' height='15' rx='1' fill='url(#$u-metal)'/><rect x='322' y='252' width='6' height='15' rx='1' fill='url(#$u-metal)'/>";
     }
 @endphp
-<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
     <defs>
         <linearGradient id="{{ $u }}-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f4ec"/><stop offset="1" stop-color="#ece5d8"/></linearGradient>
         <linearGradient id="{{ $u }}-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9ccb6"/><stop offset="1" stop-color="#e6dccb"/></linearGradient>
@@ -173,7 +176,13 @@
             <path d="M10 0C12 120 8 220 11 300M29 0C27 110 31 230 28 300M38 0C40 60 36 140 39 300" stroke="#d2a678" stroke-width=".8" fill="none" opacity=".7"/>
             <ellipse cx="20" cy="140" rx="2.2" ry="7" fill="none" stroke="#8c6038" stroke-width=".8" opacity=".5"/>
         </pattern>
-        @if ($sw)
+        @if ($sw && $tex)
+            {{-- the real board photo, one whole photo on each door or drawer --}}
+            <pattern id="{{ $u }}-col" width="1" height="1" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox">
+                <rect width="1" height="1" fill="{{ $sw['main'] }}"/>
+                <image href="{{ $tex }}" xlink:href="{{ $tex }}" x="0" y="0" width="1" height="1" preserveAspectRatio="none"/>
+            </pattern>
+        @elseif ($sw)
             {{-- the client's colour: stripes of its colours (a wood decor) with a soft grain --}}
             <pattern id="{{ $u }}-col" width="60" height="300" patternUnits="userSpaceOnUse">
                 @foreach ($sw['colors'] as $i => $hex)

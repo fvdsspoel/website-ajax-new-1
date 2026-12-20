@@ -276,6 +276,7 @@ return [
         'result_measure' => 'Want your exact design and a free quotation? Send us your measurements or a photo of your space or plan, on Messenger or Viber, or as a reply to our e-mail.',
         'result_again' => 'Make another design',
         'result_sample' => 'Your design is drawn in the colour you chose. Our designer makes it to the real size of your space.',
+        'result_board' => 'The real board: :name',
         'result_photo' => 'Example photo of this style',
         'q_room' => 'What do you want us to make?',
         'q_layout' => 'Which layout fits your space?',

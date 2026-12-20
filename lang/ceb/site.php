@@ -279,6 +279,7 @@ return [
         'result_measure' => 'Gusto nimo og eksaktong design ug libreng quotation? Ipadala ang sukod o litrato sa imong espasyo o plano, sa Messenger o Viber, o i-reply sa among e-mail.',
         'result_again' => 'Paghimo og laing design',
         'result_sample' => 'Gidrowing ang imong design sa kolor nga imong gipili. Himoon kini sa among designer sumala sa tinuod nga sukod sa imong espasyo.',
+        'result_board' => 'Ang tinuod nga board: :name',
         'result_photo' => 'Pananglitan nga litrato niini nga style',
         'q_room' => 'Unsa ang gusto nimo ipahimo?',
         'q_layout' => 'Unsa nga layout ang haom sa imong space?',

@@ -35,3 +35,4 @@ auth.json
 
 # Pictures uploaded in the back office (Design pictures) — kept on the server, never in git
 /public/uploads/
+/public/images/boards/

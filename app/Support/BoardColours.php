@@ -52,4 +52,62 @@ class BoardColours
 
         return ['colors' => $colors, 'main' => $colors[0], 'wood' => $c['finish'] === 'wood', 'gloss' => $c['finish'] === 'gloss'];
     }
+
+    /**
+     * (20 December 2026) The real photo of this board (copied from the ERP: public/images/boards/{code}.webp|jpg|png).
+     * Path relative to public/, or null when there is none.
+     */
+    public static function photo(?string $code): ?string
+    {
+        if (! $code) {
+            return null;
+        }
+        $safe = preg_replace('/[^A-Za-z0-9.-]/', '_', $code);
+        foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
+            if (is_file(public_path("images/boards/{$safe}.{$ext}"))) {
+                return "images/boards/{$safe}.{$ext}";
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * (20 December 2026) The board photo as a small JPEG data URI, to lay on the doors of a drawing (in the SVG itself,
+     * so the PNG for the e-mail has it too). Made once and kept in storage/app/board-tex. Null: no photo / no GD.
+     */
+    public static function texture(?string $code): ?string
+    {
+        $rel = self::photo($code);
+        if (! $rel) {
+            return null;
+        }
+        $src = public_path($rel);
+        $dir = storage_path('app/board-tex');
+        $out = $dir.'/'.md5($rel.filemtime($src)).'.jpg';
+        if (! is_file($out)) {
+            try {
+                $im = @imagecreatefromstring((string) file_get_contents($src));
+                if (! $im) {
+                    return null;
+                }
+                $w = imagesx($im);
+                $h = imagesy($im);
+                $nw = min(360, $w);
+                $nh = max(1, (int) round($h * $nw / $w));
+                $t = imagecreatetruecolor($nw, $nh);
+                imagecopyresampled($t, $im, 0, 0, 0, 0, $nw, $nh, $w, $h);
+                @mkdir($dir, 0775, true);
+                imagejpeg($t, $out, 82);
+                imagedestroy($t);
+                imagedestroy($im);
+            } catch (\Throwable $e) {
+                report($e);
+
+                return null;
+            }
+        }
+
+        return is_file($out) ? 'data:image/jpeg;base64,'.base64_encode((string) file_get_contents($out)) : null;
+    }
 }
