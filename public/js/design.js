@@ -132,6 +132,7 @@
                 var em = done.querySelector('[data-done-email]'); if (em) em.textContent = email;
                 done.querySelector('[data-done-mailed]').hidden = !res.j.emailed;
                 done.querySelector('[data-done-nomail]').hidden = !!res.j.emailed;
+                done.querySelector('[data-done-junk]').hidden = !res.j.emailed;
                 var link = done.querySelector('[data-done-link]');
                 if (link && res.j.url && !res.j.emailed) { link.href = res.j.url; link.hidden = false; }
                 done.hidden = false;

@@ -68,6 +68,7 @@ class DesignController extends Controller
                 'E-mail: '.$design->email,
                 $design->mobile ? 'Mobile: '.$design->mobile : 'No mobile number given — reply by e-mail first',
                 'Design page: '.$design->url(),
+                'If the client says no e-mail came: ask him to check his Junk / Spam / Promotions folder.',
                 'Website language: '.$design->locale,
             ])),
             'design_config' => array_filter([

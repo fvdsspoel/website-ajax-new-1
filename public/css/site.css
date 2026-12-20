@@ -866,3 +866,4 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
 .result-measure svg { flex: none; width: 22px; height: 22px; color: var(--gold); }
 .result-help .link-arrow { color: var(--gold-2); }
 .result-help .btn--line { color: var(--white); border-color: rgba(255, 255, 255, .55); background: transparent; }
+.done-junk { max-width: 46ch; padding: 12px 16px; border-radius: var(--radius); background: #fff6dc; border: 1px solid #f0d98a; font-weight: 700; color: var(--ink, #1c2430); }

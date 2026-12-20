@@ -138,6 +138,7 @@
                     <span class="big-check">@include('partials.icon', ['name' => 'check'])</span>
                     <h2>{{ $d['done_title'] }}</h2>
                     <p data-done-mailed>{!! str_replace(':email', '<strong data-done-email></strong>', e($d['done_text'])) !!}</p>
+                    <p class="done-junk" data-done-junk>{{ $d['done_junk'] }}</p>
                     <p data-done-nomail hidden>{{ $d['done_nomail'] }}</p>
                     <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
                         <a href="#" class="btn btn--line" data-done-link hidden>{{ $d['done_see'] }}</a>
