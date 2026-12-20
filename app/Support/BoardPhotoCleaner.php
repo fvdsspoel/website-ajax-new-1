@@ -54,8 +54,10 @@ class BoardPhotoCleaner
 
         // photo / light  →  flat, around white
         $img->compositeImage($light, (defined("Imagick::COMPOSITE_DIVIDESRC") ? \Imagick::COMPOSITE_DIVIDESRC : 55), 0, 0);
-        // soften the grain a little (strong contrast after the division looks noisy)
-        $img->evaluateImage(\Imagick::EVALUATE_POW, 1.0);
+        // a clearer grain: stretch around the middle (x' = 1.8x - 0.8), the average colour stays the same
+        $q = \Imagick::getQuantum();
+        $img->evaluateImage(\Imagick::EVALUATE_MULTIPLY, 1.8);
+        $img->evaluateImage(\Imagick::EVALUATE_SUBTRACT, 0.8 * $q);
         $grain = clone $img;
         $tint = new \Imagick;
         $tint->newImage($W, $H, new \ImagickPixel(sprintf('rgb(%d,%d,%d)', $med[0], $med[1], $med[2])));
