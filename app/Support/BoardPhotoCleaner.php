@@ -25,7 +25,9 @@ class BoardPhotoCleaner
         $out = self::cleanDir().'/'.pathinfo($src, PATHINFO_FILENAME).'.jpg';
         $img = new \Imagick($src);
         $img->setImageColorspace(\Imagick::COLORSPACE_SRGB);
-        $img->autoOrientImage();
+        if (method_exists($img, "autoOrientImage")) {
+            $img->autoOrientImage();
+        }
         $w = $img->getImageWidth();
         $h = $img->getImageHeight();
         // keep the middle (the edges of a phone photo are the worst: table, shadow, glare)
@@ -51,7 +53,7 @@ class BoardPhotoCleaner
         $light->resizeImage($W, $H, \Imagick::FILTER_GAUSSIAN, 1);
 
         // photo / light  →  flat, around white
-        $img->compositeImage($light, \Imagick::COMPOSITE_DIVIDESRC, 0, 0);
+        $img->compositeImage($light, (defined("Imagick::COMPOSITE_DIVIDESRC") ? \Imagick::COMPOSITE_DIVIDESRC : 55), 0, 0);
         // soften the grain a little (strong contrast after the division looks noisy)
         $img->evaluateImage(\Imagick::EVALUATE_POW, 1.0);
         $grain = clone $img;
