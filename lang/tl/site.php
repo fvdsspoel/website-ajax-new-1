@@ -4,6 +4,16 @@
 // Natural everyday Filipino: trade words people say in English
 // (kitchen, cabinet, CNC, soft-close, countertop) stay in English on purpose.
 return [
+    // (20 December 2026, Sir Ferdinand) the home visit: measuring + final design, its fee deducted when the client orders
+    'home_visit' => [
+        'prefill' => 'Gusto ko po ng home visit: pagsukat at design sa bahay ko.',
+        'eyebrow' => 'Home visit',
+        'title' => 'Gusto mo bang sa bahay mo kami sumukat at mag-design?',
+        'text' => 'Pupunta sa bahay mo ang aming expert designers, susukatin nang eksakto ang espasyo mo at ipapaliwanag ang lahat. Magdadala kami ng totoong samples ng kulay at board at ipapakita ang mga posibilidad, para makapili ka nang may kumpiyansa.',
+        'fee' => 'May bayad ang home visit at ang final design mo. Kapag nag-order ka, buo namin itong ibabawas sa kabuuang presyo.',
+        'cta' => 'Mag-book ng home visit',
+        'points' => ['Eksaktong sukat ng espasyo mo', 'Mga kulay at board na makikita at mahahawakan', 'Tapat na payo sa layout at budget'],
+    ],
     'meta' => [
         'title' => 'Ajax Trading Corporation — Modular Kitchen, Wardrobe at Custom Furniture | Factory sa Laguna',
         'description' => 'Modular kitchen, wardrobe, TV wall, office furniture at stone countertop — dinisenyo kasama ka at ginawa sa sarili naming factory sa San Pablo City, Laguna. Libreng design consultation. Delivery at installation sa Metro Manila, Laguna at Calabarzon.',

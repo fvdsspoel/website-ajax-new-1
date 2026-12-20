@@ -19,7 +19,7 @@
 
 <section class="section">
     <div class="wrap contact-layout">
-        <form class="form-card" method="POST" action="{{ route('quote.store') }}" enctype="multipart/form-data" data-reveal>
+        <form class="form-card" id="quote-form" method="POST" action="{{ route('quote.store') }}" enctype="multipart/form-data" data-reveal>
             @csrf
             <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
             @if (session('success'))
@@ -46,7 +46,7 @@
                 </div>
                 <div class="field"><label for="city">{{ $q['city'] }}</label><input id="city" name="city" value="{{ old('city') }}" maxlength="120"></div>
             </div>
-            <div class="field"><label for="message">{{ $q['message'] }}</label><textarea id="message" name="message" maxlength="2000" placeholder="{{ $q['message_ph'] }}">{{ old('message') }}</textarea></div>
+            <div class="field"><label for="message">{{ $q['message'] }}</label><textarea id="message" name="message" maxlength="2000" placeholder="{{ $q['message_ph'] }}">{{ old('message', request()->boolean('visit') ? __('site.home_visit.prefill') : '') }}</textarea></div>
             <div class="field">
                 <label for="files">{{ $q['files'] }}</label>
                 <input id="files" type="file" name="files[]" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf">
@@ -72,6 +72,7 @@
                     <div class="info-row info-row--small">@include('partials.icon', ['name' => 'pin'])<div><strong>{{ __('site.showroom.office') }}</strong>{{ config('company.office_address') }}</div></div>
                 @endif
             </div>
+            <div style="margin-top:16px">@include('pages.partials.home-visit', ['compact' => true])</div>
         </aside>
     </div>
 </section>

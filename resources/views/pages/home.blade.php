@@ -154,6 +154,9 @@
     </div>
 </section>
 
+{{-- (20 December 2026) HOME VISIT: measuring + design at the client's home, fee deducted when he orders --}}
+@include('pages.partials.home-visit')
+
 {{-- UPLOAD YOUR PLAN --}}
 <section class="section section--tight">
     <div class="wrap">

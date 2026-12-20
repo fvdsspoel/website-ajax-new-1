@@ -5,6 +5,16 @@
 // soft-close, countertop) stay in English on purpose. A key missing here
 // falls back to English.
 return [
+    // (20 December 2026, Sir Ferdinand) the home visit: measuring + final design, its fee deducted when the client orders
+    'home_visit' => [
+        'prefill' => 'Gusto nako og home visit: pagsukod ug design sa akong balay.',
+        'eyebrow' => 'Home visit',
+        'title' => 'Gusto ba nimo nga sa imong balay mi mosukod ug mo-design?',
+        'text' => 'Moadto sa imong balay ang among expert designers, sukdon og eksakto ang imong space ug ipasabot ang tanan. Magdala mi og tinuod nga samples sa kolor ug board ug ipakita ang mga posibilidad, aron makapili ka nga kumpiyansa.',
+        'fee' => 'Naay bayad ang home visit ug ang imong final design. Kung mo-order ka, among ibawas kini tanan sa kinatibuk-ang presyo.',
+        'cta' => 'Mag-book og home visit',
+        'points' => ['Eksaktong sukod sa imong space', 'Mga kolor ug board nga makita ug mahikap', 'Tinuod nga tambag sa layout ug budget'],
+    ],
     'meta' => [
         'title' => 'Ajax Trading Corporation — Modular Kitchen, Wardrobe ug Custom Furniture | Factory sa Laguna',
         'description' => 'Modular kitchen, wardrobe, TV wall, office furniture ug stone countertop — gidisenyo uban nimo ug gihimo sa among kaugalingong factory sa San Pablo City, Laguna. Libre nga design consultation. Delivery ug installation sa Metro Manila, Laguna ug Calabarzon.',

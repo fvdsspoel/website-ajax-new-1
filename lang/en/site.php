@@ -2,6 +2,16 @@
 
 // Every visible text of the public site. Add each new key to lang/tl/site.php too.
 return [
+    // (20 December 2026, Sir Ferdinand) the home visit: measuring + final design, its fee deducted when the client orders
+    'home_visit' => [
+        'prefill' => 'I would like a home visit: measuring and design at my place.',
+        'eyebrow' => 'Home visit',
+        'title' => 'Prefer we measure and design at your home?',
+        'text' => 'Our expert designers come to your home, measure your space to the millimetre and talk everything through with you. We bring real colour and board samples and show you what is possible, so you can choose with confidence.',
+        'fee' => 'The home visit and your final design have a fee. When you order, we deduct it in full from your total.',
+        'cta' => 'Book a home visit',
+        'points' => ['Exact measurements of your space', 'Colours and boards to see and touch', 'Honest advice on layout and budget'],
+    ],
     'meta' => [
         'title' => 'Ajax Trading Corporation — Modular Kitchens, Wardrobes & Custom Furniture | Factory in Laguna',
         'description' => 'Modular kitchens, wardrobes, TV walls, office furniture and stone countertops — designed with you and built in our own factory in San Pablo City, Laguna. Free design consultation. Delivery and installation in Metro Manila, Laguna and Calabarzon.',

@@ -38,6 +38,7 @@
                     @if ($l['style'])<div><dt>{{ __('site.design.steps.1') }}</dt><dd>{{ $l['style'] }}</dd></div>@endif
                     @if ($l['colour_name'])<div><dt>{{ __('site.design.steps.2') }}</dt><dd>{{ $l['colour_name'] }}</dd></div>@endif
                 </dl>
+                <div style="margin-top:22px">@include('pages.partials.home-visit', ['compact' => true])</div>
             </div>
             <aside class="result-help">
                 <h2>{{ __('site.design.result_help_title') }}</h2>
